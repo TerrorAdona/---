@@ -99,9 +99,13 @@ print("Données test :", len(X_test))
 
 
 tree = DecisionTree(
-    max_depth=5
+    max_depth=5,
+    feature_names=[
+        "pct_rouille",
+        "rugosite",
+        "green_uniformity"
+    ]
 )
-
 
 
 # ==========================================================
@@ -118,7 +122,8 @@ tree.fit(
 )
 
 
-
+print("\nStructure de l'arbre :")
+tree.print_tree()
 print("Arbre construit avec succès !")
 
 

@@ -53,13 +53,16 @@ class Node:
 class DecisionTree:
 
 
-    def __init__(self, max_depth=10):
+    def __init__(
+        self,
+        max_depth=10,
+        feature_names=None
+    ):
 
-        # profondeur maximale de l'arbre
         self.max_depth = max_depth
 
+        self.feature_names = feature_names
 
-        # racine de l'arbre
         self.root = None
 
 
@@ -271,3 +274,83 @@ class DecisionTree:
                 x,
                 node.right
             )
+    
+    # ------------------------------------------------------
+    # Affichage récursif de l'arbre
+    # ------------------------------------------------------
+
+    def print_tree(
+        self,
+        node=None,
+        depth=0
+    ):
+
+
+        # Premier appel :
+        # on commence à la racine
+
+        if node is None:
+            node = self.root
+
+
+
+        # Indentation selon la profondeur
+
+        indent = "    " * depth
+
+
+
+        # Si on arrive à une feuille
+
+        if node.prediction is not None:
+
+            print(
+                indent +
+                "Prediction : " +
+                str(node.prediction)
+            )
+
+            return
+
+
+
+        # Sinon c'est une règle de décision
+
+        if self.feature_names:
+
+            feature_name = self.feature_names[node.feature]
+
+        else:
+
+            feature_name = f"Feature {node.feature}"
+
+
+        print(
+            indent +
+            f"{feature_name} <= {node.threshold:.4f}"
+        )
+
+
+        print(
+            indent +
+            "├── Gauche:"
+        )
+
+
+        self.print_tree(
+            node.left,
+            depth + 1
+        )
+
+
+
+        print(
+            indent +
+            "└── Droite:"
+        )
+
+
+        self.print_tree(
+            node.right,
+            depth + 1
+        )
