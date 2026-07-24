@@ -17,7 +17,26 @@ sys.path.append(
 
 from src.feature_extraction import extract_features
 
+#==================================================
+#==================================================
+#==================================================
+def clear_history():
 
+    """
+    Supprime toutes les images enregistrées
+    dans le dossier uploads.
+    """
+
+    for filename in os.listdir(UPLOAD_FOLDER):
+
+        file_path = os.path.join(
+            UPLOAD_FOLDER,
+            filename
+        )
+
+        if os.path.isfile(file_path):
+
+            os.remove(file_path)
 
 # =====================================================
 # Configuration
@@ -229,7 +248,21 @@ st.divider()
 st.header(
     "📚 Historique des détections"
 )
+if st.button("🗑️ Effacer l'historique"):
 
+        confirm = st.checkbox(
+            "Confirmer la suppression"
+        )
+
+        if confirm:
+
+            clear_history()
+
+            st.success(
+                "Historique supprimé."
+            )
+
+            st.rerun()
 
 
 images = os.listdir(
