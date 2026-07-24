@@ -1,5 +1,6 @@
 import cv2
 import numpy as np
+from PIL import Image
 
 # ===========================
 # Paramètres généraux
@@ -178,8 +179,187 @@ def extract_features(image_path):
         "green_uniformity": green_uniformity
     }
 
-features = extract_features(
-    "dataset/saines/Corn_Health (12).jpg"
-)
 
-print(features)
+#======================================================================================================
+# ==========================================================
+# Calcul du pourcentage de rouille
+# ==========================================================
+
+def calculate_rust_percentage(image):
+
+    """
+    Détecte les zones brunâtres correspondant
+    aux symptômes de rouille.
+    """
+
+    hsv = cv2.cvtColor(
+        image,
+        cv2.COLOR_BGR2HSV
+    )
+
+
+    # masque des couleurs brunes/oranges
+    lower_rust = np.array(
+        [5, 50, 20]
+    )
+
+    upper_rust = np.array(
+        [25, 255, 255]
+    )
+
+
+    mask = cv2.inRange(
+        hsv,
+        lower_rust,
+        upper_rust
+    )
+
+
+    rust_pixels = np.sum(mask > 0)
+
+
+    total_pixels = image.shape[0] * image.shape[1]
+
+
+    percentage = rust_pixels / total_pixels
+
+
+    return percentage
+
+
+
+# ==========================================================
+# Calcul de la rugosité
+# ==========================================================
+
+def calculate_texture(image):
+
+    """
+    Mesure la rugosité de la feuille
+    avec la variance du niveau de gris.
+    """
+
+
+    gray = cv2.cvtColor(
+        image,
+        cv2.COLOR_BGR2GRAY
+    )
+
+
+    texture = np.var(gray)
+
+
+    return texture
+
+
+
+# ==========================================================
+# Uniformité du vert
+# ==========================================================
+
+def calculate_green_uniformity(image):
+
+    """
+    Mesure l'uniformité de la couleur verte.
+    """
+
+
+    hsv = cv2.cvtColor(
+        image,
+        cv2.COLOR_BGR2HSV
+    )
+
+
+    green_channel = hsv[:,:,1]
+
+
+    uniformity = np.var(
+        green_channel
+    )
+
+
+    return uniformity
+
+
+
+# ==========================================================
+# Fonction principale utilisée par Streamlit
+# ==========================================================
+
+def extract_features(image_path):
+
+
+    """
+    Extrait les features d'une seule image.
+
+    Retour :
+    [
+        pct_rouille,
+        rugosite,
+        green_uniformity
+    ]
+    """
+
+
+    image = cv2.imread(
+        image_path
+    )
+
+
+    if image is None:
+
+        raise ValueError(
+            "Impossible de charger l'image"
+        )
+
+
+
+    pct_rouille = calculate_rust_percentage(
+        image
+    )
+
+
+    rugosite = calculate_texture(
+        image
+    )
+
+
+    green_uniformity = calculate_green_uniformity(
+        image
+    )
+
+
+    return np.array(
+        [
+            pct_rouille,
+            rugosite,
+            green_uniformity
+        ]
+    )
+
+
+
+# ==========================================================
+# Test local
+# ==========================================================
+
+if __name__ == "__main__":
+
+
+    features = extract_features(
+        "imgtst/test.jpg"
+    )
+
+
+    print(
+        "Features extraites :"
+    )
+
+    print(features)
+
+# features = extract_features(
+#     "dataset/saines/Corn_Health (12).jpg"
+# )
+
+# print(features)
+
